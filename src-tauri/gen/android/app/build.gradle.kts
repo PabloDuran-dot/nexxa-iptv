@@ -20,7 +20,7 @@ fun required(name: String): String =
         .orNull ?: error("Missing signing property: $name")
 
 android {
-    namespace = "com.infinitel8p.xtream"
+    namespace = "com.nexxa.iptv"
     compileSdk = 36
 
     defaultConfig {

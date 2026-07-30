@@ -1,4 +1,4 @@
-package com.infinitel8p.xtream
+package com.nexxa.iptv
 
 import android.os.Bundle
 import android.view.View
