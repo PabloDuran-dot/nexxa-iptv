@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/infinitel8p/Extreme-InfiniTV/refs/heads/main/src-tauri/icons/logos/readme-lockup-2x.png" alt="Extreme InfiniTV logo" width="400"/>
+  <img src="https://raw.githubusercontent.com/PabloDuran-dot/nexxa-iptv/refs/heads/main/src-tauri/icons/logos/readme-lockup-2x.png" alt="Extreme InfiniTV logo" width="400"/>
 </p>
 
 <h1 align="center">Extreme InfiniTV</h1>
@@ -18,23 +18,23 @@
   <a href="https://play.google.com/store/apps/details?id=com.infinitel8p.xtream">
     <img src="https://img.shields.io/badge/Google%20Play-Download-34A853?logo=google-play&logoColor=white" height="50" alt="Get Extreme InfiniTV on Google Play"/>
   </a>
-  <a href="https://github.com/infinitel8p/Extreme-InfiniTV/releases/latest">
+  <a href="https://github.com/PabloDuran-dot/nexxa-iptv/releases/latest">
     <img src="https://img.shields.io/badge/GitHub-Releases-181717?logo=github&logoColor=white" height="50" alt="Download Extreme InfiniTV from GitHub Releases"/>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/infinitel8p/Extreme-InfiniTV/releases/latest">
-    <img src="https://img.shields.io/github/v/release/infinitel8p/Extreme-InfiniTV?label=stable&color=a855f7" alt="Latest stable release"/>
+  <a href="https://github.com/PabloDuran-dot/nexxa-iptv/releases/latest">
+    <img src="https://img.shields.io/github/v/release/PabloDuran-dot/nexxa-iptv?label=stable&color=a855f7" alt="Latest stable release"/>
   </a>
-  <a href="https://github.com/infinitel8p/Extreme-InfiniTV/releases">
-    <img src="https://img.shields.io/github/v/release/infinitel8p/Extreme-InfiniTV?include_prereleases&label=beta&color=a855f7" alt="Latest beta release"/>
+  <a href="https://github.com/PabloDuran-dot/nexxa-iptv/releases">
+    <img src="https://img.shields.io/github/v/release/PabloDuran-dot/nexxa-iptv?include_prereleases&label=beta&color=a855f7" alt="Latest beta release"/>
   </a>
-  <a href="https://github.com/infinitel8p/Extreme-InfiniTV/releases">
-    <img src="https://img.shields.io/github/downloads/infinitel8p/Extreme-InfiniTV/total?color=a855f7&cacheSeconds=300" alt="GitHub downloads"/>
+  <a href="https://github.com/PabloDuran-dot/nexxa-iptv/releases">
+    <img src="https://img.shields.io/github/downloads/PabloDuran-dot/nexxa-iptv/total?color=a855f7&cacheSeconds=300" alt="GitHub downloads"/>
     </a>
-  <a href="https://github.com/infinitel8p/Extreme-InfiniTV/stargazers">
-    <img src="https://img.shields.io/github/stars/infinitel8p/Extreme-InfiniTV?color=a855f7" alt="GitHub stars"/>
+  <a href="https://github.com/PabloDuran-dot/nexxa-iptv/stargazers">
+    <img src="https://img.shields.io/github/stars/PabloDuran-dot/nexxa-iptv?color=a855f7" alt="GitHub stars"/>
   </a>
   <img src="https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android-64748b?color=a855f7" alt="Supported platforms: Windows, macOS, Linux, Android"/>
 </p>
@@ -43,11 +43,11 @@
   <a href="https://dev.infinitel8p.com/Extreme-InfiniTV/">
     <img src="https://img.shields.io/badge/Docs-dev.infinitel8p.com-a855f7?logo=gitbook&logoColor=white" alt="Documentation"/>
   </a>
-  <a href="https://github.com/infinitel8p/Extreme-InfiniTV/issues">
-    <img src="https://img.shields.io/github/issues/infinitel8p/Extreme-InfiniTV?logo=github&color=a855f7" alt="Issues"/>
+  <a href="https://github.com/PabloDuran-dot/nexxa-iptv/issues">
+    <img src="https://img.shields.io/github/issues/PabloDuran-dot/nexxa-iptv?logo=github&color=a855f7" alt="Issues"/>
   </a>
-  <a href="https://github.com/infinitel8p/Extreme-InfiniTV/discussions">
-    <img src="https://img.shields.io/github/discussions/infinitel8p/Extreme-InfiniTV?logo=github&color=a855f7" alt="Discussions"/>
+  <a href="https://github.com/PabloDuran-dot/nexxa-iptv/discussions">
+    <img src="https://img.shields.io/github/discussions/PabloDuran-dot/nexxa-iptv?logo=github&color=a855f7" alt="Discussions"/>
   </a>
 </p>
 
@@ -101,11 +101,11 @@
 | Platform | How | Updates |
 | --- | --- | --- |
 | Windows (Microsoft Store) | [apps.microsoft.com](https://apps.microsoft.com/detail/9NN162Z0WXSR) | Microsoft Store |
-| Windows (sideload) | NSIS `.exe` (or `.msi`) from [Releases](https://github.com/infinitel8p/Extreme-InfiniTV/releases/latest) | In-app auto-updater |
-| macOS (Apple Silicon + Intel) | Universal `.dmg` from [Releases](https://github.com/infinitel8p/Extreme-InfiniTV/releases/latest) | In-app auto-updater |
-| Linux (Debian / Ubuntu / Mint) | `.deb` from [Releases](https://github.com/infinitel8p/Extreme-InfiniTV/releases/latest) | Manual |
-| Linux (Fedora / openSUSE / RHEL) | `.rpm` from [Releases](https://github.com/infinitel8p/Extreme-InfiniTV/releases/latest) | Manual |
-| Linux (any distro, portable) | `.AppImage` from [Releases](https://github.com/infinitel8p/Extreme-InfiniTV/releases/latest) | In-app auto-updater |
+| Windows (sideload) | NSIS `.exe` (or `.msi`) from [Releases](https://github.com/PabloDuran-dot/nexxa-iptv/releases/latest) | In-app auto-updater |
+| macOS (Apple Silicon + Intel) | Universal `.dmg` from [Releases](https://github.com/PabloDuran-dot/nexxa-iptv/releases/latest) | In-app auto-updater |
+| Linux (Debian / Ubuntu / Mint) | `.deb` from [Releases](https://github.com/PabloDuran-dot/nexxa-iptv/releases/latest) | Manual |
+| Linux (Fedora / openSUSE / RHEL) | `.rpm` from [Releases](https://github.com/PabloDuran-dot/nexxa-iptv/releases/latest) | Manual |
+| Linux (any distro, portable) | `.AppImage` from [Releases](https://github.com/PabloDuran-dot/nexxa-iptv/releases/latest) | In-app auto-updater |
 | Android phone / tablet | [Google Play](https://play.google.com/store/apps/details?id=com.infinitel8p.xtream) | Play Store |
 | Android TV | Same APK, sideload via ADB or use Play Store on supported devices | Play Store |
 | Web preview | Build with `pnpm build` and serve `dist/` (no auto-update, no native features) | Manual |
