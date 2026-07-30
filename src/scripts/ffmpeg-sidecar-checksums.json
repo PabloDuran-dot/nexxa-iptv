@@ -10,7 +10,7 @@
     "BUILD-INFO-linux.txt": "a041cb191720c9deb93380b5ddc783ba07b6b68c4e5bcf5159e1ca5410ff835a",
     "BUILD-INFO-windows.txt": "4d4b093b96bdee9dd316800b11c67cd1227feb14ce6bb1fad75f098dbc3e606e",
     "COPYING.LGPLv2.1": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30",
-    "ffmpeg-x86_64-pc-windows-msvc.exe": "7179657e0428ea0d38802906f92ef5f86c4d3e075817f23df559cb48e797fcd6",
+    "ffmpeg-x86_64-pc-windows-msvc.exe": "e6e045528917adee1506eb85a1668ce142f1ca8c1f2b391125ed16858661cf49",
     "ffmpeg-x86_64-unknown-linux-gnu": "83e174d7b15a0c82071da5bcca6e12fe96549a675d29595a48288fb27744b09d"
   }
 }
