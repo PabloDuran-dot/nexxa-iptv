@@ -12,7 +12,7 @@ use tauri::Emitter;
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 const ALLOWED_HOST: &str = "github.com";
-const ALLOWED_PATH_PREFIX: &str = "/infinitel8p/Extreme-InfiniTV/releases/download/";
+const ALLOWED_PATH_PREFIX: &str = "/PabloDuran-dot/nexxa-iptv/releases/download/";
 
 pub const PROGRESS_EVENT: &str = "xt:updater-progress";
 

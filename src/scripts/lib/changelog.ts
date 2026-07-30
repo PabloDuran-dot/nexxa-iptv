@@ -28,7 +28,7 @@ interface CacheShape {
 }
 
 export async function fetchReleases(
-  repoSlug = "infinitel8p/Extreme-InfiniTV",
+  repoSlug = "PabloDuran-dot/nexxa-iptv",
   limit = 10
 ): Promise<ReleaseSummary[]> {
   try {
