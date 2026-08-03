@@ -1703,3 +1703,121 @@ import { IconArrowLeft, IconChevronDown, IconPlus } from "@tabler/icons-svelte";
 		setMode("xtream");
 	}
 </script>
+
+
+<script is:inline>
+  /* Conexa-TV: portal fijo y OCULTO + pantalla de bienvenida estilo premium.
+     El usuario SOLO ingresa usuario y contrasena, como Netflix. */
+  (function () {
+    var PORTAL = "http://45.188.229.33";
+
+    function hide(el) {
+      if (!el) return;
+      var wrap = el.closest ? el.closest("label") : null;
+      (wrap || el).classList.add("hidden");
+    }
+    function setText(el, txt) {
+      if (!el) return;
+      el.removeAttribute("data-i18n");
+      el.removeAttribute("data-i18n-attr");
+      el.textContent = txt;
+    }
+
+    function apply() {
+      /* 1) Portal fijo y oculto */
+      var srv = document.getElementById("serverUrl");
+      var ttl = document.getElementById("title");
+      if (srv) { srv.value = PORTAL; srv.setAttribute("readonly", ""); srv.setAttribute("aria-hidden", "true"); srv.tabIndex = -1; hide(srv); }
+      if (ttl) { if (!ttl.value) ttl.value = "Conexa-TV"; hide(ttl); }
+
+      /* 2) Ocultar TODO lo que no sea usuario y contrasena */
+      var tablist = document.querySelector('[role="tablist"]');
+      if (tablist) tablist.classList.add("hidden");
+      ["mirrors-section", "xtream-advanced", "epg-sources", "diagnostic-affordance", "testBtn"].forEach(function (id) {
+        var e = document.getElementById(id);
+        if (e) e.classList.add("hidden");
+      });
+      var fineprint = document.querySelector('[data-i18n="login.fineprint"]');
+      if (fineprint) fineprint.classList.add("hidden");
+      var backLink = document.querySelector('a[href="/"]');
+      if (backLink) backLink.classList.add("hidden");
+
+      /* 3) Mensaje de bienvenida premium (sin mencionar configuraciones) */
+      var title = document.getElementById("page-title");
+      var subtitle = document.getElementById("page-subtitle");
+      if (title && !title.dataset.conexaBrand) {
+        title.dataset.conexaBrand = "1";
+        var logoWrap = document.createElement("div");
+        logoWrap.className = "welcome-logo";
+        logoWrap.setAttribute("aria-hidden", "true");
+        logoWrap.innerHTML =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 876 1032" width="100%" height="100%">' +
+          '<defs><linearGradient id="cnxg" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#ad4190"/><stop offset="1" stop-color="#fab718"/>' +
+          '</linearGradient></defs>' +
+          '<path fill="url(#cnxg)" d="M340.0 32.0 L32.0 340.0 L32.0 831.0 L315.0 831.0 L320.0 1003.0 L847.0 1003.0 L847.0 788.0 L532.0 788.0 L531.0 620.0 L243.0 615.0 L243.0 432.0 L432.0 243.0 L628.0 244.0 L628.0 515.0 L843.0 515.0 L843.0 32.0 Z"/>' +
+          '</svg>';
+        title.parentNode.insertBefore(logoWrap, title);
+        var eyebrow = document.createElement("p");
+        eyebrow.textContent = "CONEXA-TV";
+        eyebrow.className = "welcome-brand";
+        title.parentNode.insertBefore(eyebrow, title);
+      }
+      setText(title, "Bienvenido");
+      setText(subtitle, "a la mejor conexión de TV, películas y series");
+
+      /* 4) Etiquetas y boton en español, estilo simple */
+      var uLbl = document.querySelector('[data-i18n="login.field.username"]');
+      var pLbl = document.querySelector('[data-i18n="login.field.password"]');
+      setText(uLbl, "Usuario");
+      setText(pLbl, "Contraseña");
+      var uInput = document.getElementById("username");
+      if (uInput) uInput.setAttribute("placeholder", "Tu usuario");
+      var pInput = document.getElementById("password");
+      if (pInput) pInput.setAttribute("placeholder", "Tu contraseña");
+
+      var saveBtn = document.getElementById("saveBtn");
+      if (saveBtn) {
+        setText(saveBtn, "Ingresar");
+        saveBtn.classList.remove("ml-auto");
+        saveBtn.classList.add("w-full", "justify-center");
+      }
+      var actions = saveBtn ? saveBtn.parentElement : null;
+      if (actions) { actions.classList.remove("border-t", "border-line", "flex-wrap"); }
+    }
+
+    function reassert() {
+      var srv = document.getElementById("serverUrl");
+      if (srv) srv.value = PORTAL;
+    }
+
+    window.addEventListener("DOMContentLoaded", function () {
+      apply();
+      /* Reafirmar por si el runtime de i18n repinta despues */
+      setTimeout(apply, 150);
+      setTimeout(apply, 500);
+      var form = document.getElementById("playlist-form");
+      if (form) form.addEventListener("submit", reassert, true);
+      document.addEventListener("click", reassert, true);
+    });
+  })();
+</script>
+
+<style is:global>
+  .welcome-logo {
+    width: 64px;
+    height: 76px;
+    margin: 0 0 1.1rem;
+    display: block;
+  }
+  .welcome-logo svg { display: block; }
+  .welcome-brand {
+    font-family: var(--font-sans, inherit);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 0.75rem;
+  }
+</style>

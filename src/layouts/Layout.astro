@@ -3,6 +3,7 @@ import Sidebar from "@/components/Sidebar.astro"
 import TitleBar from "@/components/TitleBar.astro"
 import WindowResizeEdges from "@/components/WindowResizeEdges.astro"
 import CatalogWarmingIndicator from "@/components/CatalogWarmingIndicator.svelte"
+import { IconArrowLeft } from "@tabler/icons-svelte"
 import pkg from "../../package.json"
 import "../styles/global.css"
 
@@ -12,8 +13,13 @@ interface Props {
 }
 const { pageTitle, showVersion = true } = Astro.props
 const documentTitle = pageTitle
-  ? `${pageTitle} | Nexxa IPTV`
-  : "Nexxa IPTV"
+  ? `${pageTitle} | Conexa-TV`
+  : "Conexa-TV"
+
+// Conexa-TV: barra "Inicio" para volver al hub en las páginas de sección
+// (no en el hub ni en el login). Reemplaza a la barra inferior.
+const _conexaPath = Astro.url.pathname.replace(/\/$/, "") || "/"
+const showHubBack = _conexaPath !== "/" && !_conexaPath.startsWith("/login")
 ---
 
 <!doctype html>
@@ -29,7 +35,7 @@ const documentTitle = pageTitle
     <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e1628" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta property="og:title" content="Nexxa IPTV" />
+    <meta property="og:title" content="Conexa-TV" />
     <meta property="og:image" content="https://raw.githubusercontent.com/PabloDuran-dot/nexxa-iptv/refs/heads/main/src-tauri/icons/logos/icon-1024.png" />
     <script is:inline>
       try {
@@ -91,9 +97,8 @@ const documentTitle = pageTitle
             perfStored = "1";
           }
         }
-        if (perfStored === "1") {
-          document.documentElement.setAttribute("data-perf-mode", "on");
-        }
+        // Conexa-TV: rendimiento SIEMPRE activo para maxima fluidez (TV y equipos lentos)
+        document.documentElement.setAttribute("data-perf-mode", "on");
 
         // TV safe-area inset
         var overscanStored = localStorage.getItem("xt_tv_overscan");
@@ -266,7 +271,7 @@ const documentTitle = pageTitle
           <canvas class="xt-app-splash__comet" aria-hidden="true"></canvas>
         </div>
         <span class="xt-app-splash__wordmark">
-          <span class="xt-app-splash__wordmark-1">Nexxa&nbsp;</span><span class="xt-app-splash__wordmark-2">IPTV</span>
+          <span class="xt-app-splash__wordmark-1">Conexa</span><span class="xt-app-splash__wordmark-2">-TV</span>
         </span>
       </div>
     </div>
@@ -280,6 +285,22 @@ const documentTitle = pageTitle
         class="flex-1 min-w-0 min-h-0 flex flex-col order-first md:order-0
                 overflow-x-clip overflow-y-auto"
       >
+        {showHubBack && (
+          <a
+            href="/"
+            aria-label="Volver al inicio"
+            title="Inicio"
+            class="conexa-hub-back md:hidden landscape-phone:hidden
+                   sticky top-0 z-30 flex items-center gap-2
+                   px-4 py-2.5 border-b border-line
+                   bg-bg/90 backdrop-blur text-fg no-underline outline-none
+                   active:bg-surface-2 transition-colors">
+            <span class="inline-flex items-center justify-center size-8 rounded-full border border-line bg-surface">
+              <IconArrowLeft aria-hidden="true" stroke={2} class="size-5 text-accent" />
+            </span>
+            <span class="text-sm font-semibold">Inicio</span>
+          </a>
+        )}
         <slot />
       </div>
     </div>
@@ -289,7 +310,7 @@ const documentTitle = pageTitle
           id="app-version"
           class="fixed bottom-[max(0.5rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] rounded-full bg-bg/75 backdrop-blur-sm px-2 py-0.5 text-2xs text-fg-3 tabular-nums pointer-events-none"
         >
-          Nexxa IPTV v{pkg.version}
+          Conexa-TV v{pkg.version}
         </div>
       )
     }
@@ -472,8 +493,20 @@ const documentTitle = pageTitle
     font-size: clamp(1.125rem, 2.6vmin, 1.5rem);
     letter-spacing: -0.02em;
     display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: baseline;
     animation: xt-app-splash-word-in 480ms cubic-bezier(0.16, 1, 0.3, 1) 980ms backwards;
+  }
+  .xt-app-splash__tagline {
+    flex-basis: 100%;
+    text-align: center;
+    font-weight: 600;
+    font-size: 0.42em;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-fg-3);
+    margin-top: 0.4em;
   }
   .xt-app-splash__wordmark-1 {
     font-weight: 500;
@@ -601,7 +634,7 @@ const documentTitle = pageTitle
   const SpatialNavigation = window.SpatialNavigation
 
   console.log(
-    "%c∞ Nexxa IPTV%c\nCurious? Source: https://github.com/PabloDuran-dot/nexxa-iptv",
+    "%c∞ Conexa-TV%c\nCurious? Source: https://github.com/PabloDuran-dot/nexxa-iptv",
     "color: oklch(0.78 0.15 330); font: 600 1rem/1 ui-sans-serif, system-ui;",
     "color: oklch(0.6 0.011 250); font: 0.75rem/1.4 ui-sans-serif, system-ui;"
   )

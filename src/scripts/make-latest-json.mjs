@@ -34,7 +34,7 @@ try {
 
 // Extract version number. Tauri's NSIS bundle names files as
 // "<productName>_<version>_x64-setup.exe". After the productName rename
-// from "xtream" to "Nexxa IPTV", the historic prefix may still appear
+// from "xtream" to "Conexa-TV", the historic prefix may still appear
 // for older artifacts, so accept any prefix and just pull the version.
 const versionMatch = installerFile.match(/_(\d+\.\d+\.\d+)_x64-setup\.exe$/)
 if (!versionMatch) {
@@ -45,7 +45,7 @@ const version = versionMatch[1]
 
 // GitHub Releases URL-encodes spaces in artifact filenames as %20. Encode
 // the filename component (but leave the URL slashes alone) so the updater
-// can reach files like "Nexxa IPTV_1.2.0_x64-setup.exe".
+// can reach files like "Conexa-TV_1.2.0_x64-setup.exe".
 const downloadUrl =
     `https://github.com/infinitel8p/Extreme-InfiniTV/releases/download/v${version}/` +
     encodeURIComponent(installerFile)

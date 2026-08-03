@@ -4,7 +4,7 @@ const isAndroid =
   typeof navigator !== "undefined" &&
   /Android/i.test(navigator.userAgent || "")
 
-const PUBLIC_SUBDIR = "Nexxa IPTV"
+const PUBLIC_SUBDIR = "Conexa-TV"
 
 let modPromise = null
 async function mod() {
@@ -283,7 +283,7 @@ export async function saveJsonFile(defaultFileName, text) {
 }
 
 /**
- * Drop a text file directly into the public Downloads/Nexxa IPTV/
+ * Drop a text file directly into the public Downloads/Conexa-TV/
  * folder via MediaStore. No picker UI - used as a fallback when the SAF
  * "Save As" picker is unavailable on the device.
  *

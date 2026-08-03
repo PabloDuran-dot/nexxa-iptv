@@ -142,6 +142,18 @@ export async function getLocalDownloadPath(remoteUrl) {
 }
 
 /**
+ * Ruta local lista para el reproductor NATIVO (ExoPlayer), que NO puede abrir
+ * la URL asset:// del WebView. Descargas viejas => content:// (ContentDataSource);
+ * descargas privadas nuevas => file://<ruta> (FileDataSource).
+ */
+export async function getNativeLocalSrc(remoteUrl) {
+  const path = await findCompletedDownloadPath(remoteUrl)
+  if (!path) return null
+  if (AFs.isAndroidUri(path)) return path
+  return path.startsWith("file://") ? path : "file://" + path
+}
+
+/**
  * Android-only: if the remote URL has a completed local download, hand the
  * file off to the system "Open with..." chooser via Intent.ACTION_VIEW.
  * In-WebView local playback isn't viable on Android (tauri#12019, custom
@@ -645,15 +657,20 @@ export async function startDownload({ url, title, ext, source }) {
 
   let fullPath
   if (AFs.isAndroidFsActive()) {
-    const parentDir = AFs.deserializeUri(getDownloadDir())
+    // Conexa-TV: guardar SIEMPRE en el almacenamiento PRIVADO de la app
+    // ($APPLOCALDATA -> Android/data/com.nexxa.iptv). Asi las descargas NO
+    // son visibles ni reproducibles por otras apps ni por la galeria.
+    // Al ser una ruta normal (no content://), el motor usa el mismo camino
+    // probado de escritorio (writeFile/convertFileSrc del plugin-fs).
     try {
-      if (parentDir) {
-        fullPath = await AFs.createFileInPickedDir(parentDir, filename, resolvedExt)
-      } else {
-        fullPath = await AFs.createPublicDownloadFile(filename, resolvedExt)
-      }
+      const { appLocalDataDir, join } = await import("@tauri-apps/api/path")
+      const { mkdir } = await import("@tauri-apps/plugin-fs")
+      const base = await appLocalDataDir()
+      const dir = await join(base, "conexa-descargas")
+      try { await mkdir(dir, { recursive: true }) } catch {}
+      fullPath = await join(dir, filename)
     } catch (e) {
-      log.error("[xt:download] android create file failed:", e)
+      log.error("[xt:download] android private create failed:", e)
       throw new Error("Couldn't create download file: " + (e?.message || e))
     }
   } else {

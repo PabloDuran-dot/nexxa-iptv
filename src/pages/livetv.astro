@@ -70,39 +70,6 @@ import { IconDeviceTv, IconChevronDown, IconCalendarTime, IconLayoutGrid } from 
 								class="size-4 text-fg-3 shrink-0"
 							/>
 						</button>
-						<button
-							id="epg-toggle"
-							type="button"
-							aria-pressed="true"
-							aria-label="Show EPG for the current channel"
-							title="Show EPG"
-							data-i18n-attr="aria-label:livetv.epgToggle.aria;title:livetv.epgToggle.title"
-							class="rounded-xl border border-line bg-bg px-3.5 py-2 min-h-11 min-w-11 text-sm text-fg-2 inline-flex items-center justify-center gap-2 shrink-0
-								hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:border-accent
-								aria-pressed:border-accent aria-pressed:bg-surface-2 aria-pressed:text-fg
-								transition-colors">
-							<IconCalendarTime
-								aria-hidden="true"
-								stroke={2}
-								class="size-4"
-							/>
-							<span data-i18n="livetv.epgPanelHeading" class="hidden sm:inline">EPG</span>
-						</button>
-						<a
-							href="/epg"
-							aria-label="Open the full EPG schedule grid"
-							title="Open schedule grid"
-							data-i18n-attr="aria-label:livetv.openSchedule.aria;title:livetv.openSchedule.title"
-							class="rounded-xl border border-line bg-bg px-3.5 py-2 min-h-11 min-w-11 text-sm text-fg-2 inline-flex items-center justify-center shrink-0
-								hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:border-accent
-								transition-colors">
-							<IconLayoutGrid
-								aria-hidden="true"
-								stroke={2}
-								class="size-4"
-							/>
-							<span data-i18n="livetv.openSchedule.label" class="sr-only">Schedule grid</span>
-						</a>
 					</div>
 
 					<div class="flex gap-2 shrink-0">
@@ -247,11 +214,13 @@ import { IconDeviceTv, IconChevronDown, IconCalendarTime, IconLayoutGrid } from 
 
 					<div
 						id="epg"
-						class="border-t border-line overflow-auto custom-scroll md:landscape:flex-1 md:landscape:min-h-0 lg:flex-1 lg:min-h-0">
+						hidden
+						class="hidden border-t border-line overflow-auto custom-scroll md:landscape:flex-1 md:landscape:min-h-0 lg:flex-1 lg:min-h-0">
 						<div class="flex items-baseline justify-between gap-2 text-sm font-medium text-fg sticky top-0 bg-surface pt-3 pb-2 z-10">
 							<span data-i18n="livetv.epgPanelHeading" class="ps-1">EPG</span>
 							<span id="epg-day-indicator" class="pe-1 text-2xs font-semibold uppercase tracking-wide text-fg-3"></span>
 						</div>
+						<div id="epg-timeline" class="epg-timeline" hidden></div>
 						<div id="epg-list" class="space-y-2 text-sm px-1 pb-3"></div>
 					</div>
 				</div>

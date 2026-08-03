@@ -153,11 +153,11 @@ export function clearMirrorPin(entryId) {
   else mirrorPin.clear()
 }
 
-export const LIVE_CONTAINER_DEFAULT = "m3u8"
+export const LIVE_CONTAINER_DEFAULT = "ts"
 export const LIVE_CONTAINER_VALUES = ["m3u8", "ts"]
 
 export function sanitizeLiveContainer(value) {
-  return value === "ts" ? "ts" : LIVE_CONTAINER_DEFAULT
+  return value === "m3u8" ? "m3u8" : LIVE_CONTAINER_DEFAULT
 }
 
 function sanitizeMirrors(mirrors) {

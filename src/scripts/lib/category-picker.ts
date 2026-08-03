@@ -759,8 +759,7 @@ export function mountCategoryPicker(
     else dialog.setAttribute("open", "")
     setTimeout(() => {
       ;(window as any).SpatialNavigation?.makeFocusable?.()
-      searchEl?.focus()
-      searchEl?.select?.()
+      // Conexa-TV: no enfocar el buscador al abrir (evita que salga el teclado solo)
     }, 0)
   })
 

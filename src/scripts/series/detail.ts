@@ -38,6 +38,7 @@ import {
   listDownloads,
   getLocalPlayableSrc,
   getLocalDownloadPath,
+  getNativeLocalSrc,
   tryAndroidIntentPlayback,
   DOWNLOADS_LIST_EVENT,
   DOWNLOAD_PROGRESS_EVENT,
@@ -824,12 +825,13 @@ async function playEpisode(episode) {
     getAndroidNativePlayerEnabled() &&
     activePlaylistId
   ) {
+    const nativeUrl = (await getNativeLocalSrc(src)) || playSrc
     const launched = launchAndroidNativeVodWithProgress({
       playlistId: activePlaylistId,
       contentKey: `ep:${episode.id}`,
       kind: "episode",
       id: episode.id,
-      url: playSrc,
+      url: nativeUrl,
       title: `${series?.name || ""} - S${episode.season || currentSeason}E${episode.episode_num || "?"}`,
       posterUrl: series?.logo || "",
       startMs: Math.max(0, resumePos) * 1000,
@@ -990,7 +992,7 @@ function pushEpisodePresence(episode) {
     details: series.name || "Watching a series",
     state: `S${episode.season || currentSeason || "?"}E${episode.episode_num || "?"} · ${episode.title || ""}`.trim(),
     largeImage: series.logo || "logo",
-    largeText: series.name || "Nexxa IPTV",
+    largeText: series.name || "Conexa-TV",
     smallImage: "series",
     smallText: "Series",
     startTimestamp: Date.now(),

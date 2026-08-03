@@ -33,7 +33,7 @@ async function getInvoke() {
 }
 
 const PROMO_BUTTONS = [
-  { label: "Get Nexxa IPTV", url: "https://github.com/infinitel8p/Extreme-InfiniTV/releases/latest" },
+  { label: "Get Conexa-TV", url: "https://github.com/infinitel8p/Extreme-InfiniTV/releases/latest" },
   { label: "View on GitHub", url: "https://github.com/infinitel8p/Extreme-InfiniTV" },
 ]
 
@@ -177,7 +177,7 @@ export async function setIdleRichPresence(opts) {
       details: detailsLine,
       stateText: stateLine,
       largeImage: "logo",
-      largeText: "Nexxa IPTV",
+      largeText: "Conexa-TV",
       smallImage: null,
       smallText: null,
       startTimestamp: null,

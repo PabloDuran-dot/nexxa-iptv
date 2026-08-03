@@ -198,14 +198,10 @@ function resolveNavigatorTag(tag: string): LocaleCode | null {
 }
 
 function detectLocale(): LocaleCode {
+  // Conexa-TV: espanol por defecto siempre; solo cambia si el usuario elige otro.
   const persisted = readPersistedLocale()
   if (persisted && isLocaleCode(persisted)) return persisted
-  if (typeof navigator === "undefined") return "en"
-  for (const tag of navigator.languages || [navigator.language || ""]) {
-    const resolved = resolveNavigatorTag(tag)
-    if (resolved) return resolved
-  }
-  return "en"
+  return "es"
 }
 
 export async function setLocale(input: string | null): Promise<void> {

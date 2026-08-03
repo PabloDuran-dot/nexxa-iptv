@@ -18,10 +18,13 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import coil.load
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import io.github.anilbeesetti.nextlib.media3ext.ffdecoder.NextRenderersFactory
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
@@ -68,6 +71,7 @@ class VideoActivity : AppCompatActivity() {
   private var playerView: PlayerView? = null
   private var channelOverlay: LinearLayout? = null
   private var channelListView: RecyclerView? = null
+  private var centerLogo: android.widget.ImageView? = null
 
   private var exoPlayer: ExoPlayer? = null
   private var mediaSession: MediaSession? = null
@@ -118,6 +122,8 @@ class VideoActivity : AppCompatActivity() {
     playerView = findViewById(R.id.player_view)
     channelOverlay = findViewById(R.id.channel_list_overlay)
     channelListView = findViewById(R.id.channel_list)
+    findViewById<android.view.View?>(R.id.btn_back)?.setOnClickListener { finish() }
+    centerLogo = findViewById(R.id.channel_logo_center)
 
     mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_VOD
     contentKey = intent.getStringExtra(EXTRA_CONTENT_KEY) ?: ""
@@ -145,6 +151,7 @@ class VideoActivity : AppCompatActivity() {
     }
 
     initializePlayer()
+    if (mode == MODE_LIVE) configureLiveControls()
   }
 
   override fun onStart() {
@@ -210,13 +217,33 @@ class VideoActivity : AppCompatActivity() {
 
   private fun initializePlayer() {
     val view = playerView ?: return
-    val player = ExoPlayer.Builder(this)
+    val renderersFactory = NextRenderersFactory(this)
+      .setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON)
+      .setEnableDecoderFallback(true)
+    val player = ExoPlayer.Builder(this, renderersFactory)
       .setMediaSourceFactory(buildMediaSourceFactory(defaultUa, defaultReferer))
       .build()
     exoPlayer = player
     view.player = player
+    // Conexa-TV: forzar SIEMPRE la mejor calidad/bitrate disponible (mas HD posible)
+    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+      .setForceHighestSupportedBitrate(true)
+      .build()
+    // Boton de subtitulos/pistas del reproductor nativo (audio + subtitulos)
+    view.setShowSubtitleButton(true)
+    // Flecha atras: aparece/desaparece junto con los controles (al tocar la pantalla)
+    val backBtn = findViewById<android.view.View?>(R.id.btn_back)
+    backBtn?.visibility = android.view.View.GONE
+    view.controllerShowTimeoutMs = 3500
+    view.setControllerVisibilityListener(
+      PlayerView.ControllerVisibilityListener { vis -> backBtn?.visibility = vis }
+    )
 
     player.addListener(object : Player.Listener {
+      override fun onRenderedFirstFrame() {
+        centerLogo?.visibility = android.view.View.GONE
+      }
+
       override fun onPlayerError(error: PlaybackException) {
         Log.e(TAG, "playback error: ${error.errorCodeName}", error)
         EventQueue.append(
@@ -272,7 +299,9 @@ class VideoActivity : AppCompatActivity() {
     if (referer.isNotBlank()) {
       httpFactory.setDefaultRequestProperties(mapOf("Referer" to referer))
     }
-    return DefaultMediaSourceFactory(this).setDataSourceFactory(httpFactory)
+    // Envuelve el http factory para que ExoPlayer tambien abra file://, content://, asset://
+    val upstream = androidx.media3.datasource.DefaultDataSource.Factory(this, httpFactory)
+    return DefaultMediaSourceFactory(this).setDataSourceFactory(upstream)
   }
 
   private fun buildMediaItem(url: String, title: String, poster: String): MediaItem {
@@ -382,6 +411,10 @@ class VideoActivity : AppCompatActivity() {
     player.setMediaSource(src)
     player.prepare()
     player.playWhenReady = true
+    centerLogo?.let { iv ->
+      if (channel.logo.isNotBlank()) { iv.visibility = android.view.View.VISIBLE; iv.load(channel.logo) }
+      else iv.visibility = android.view.View.GONE
+    }
 
     if (fireEvent) {
       EventQueue.append(
@@ -428,6 +461,16 @@ class VideoActivity : AppCompatActivity() {
   // Picture-in-Picture
   // ---------------------------------------------------------------------
 
+  private fun configureLiveControls() {
+    val pv = playerView ?: return
+    // En vivo: quitar la barra de tiempo (confunde: parece que dura 1 min) y el avance/retroceso.
+    pv.setShowRewindButton(false)
+    pv.setShowFastForwardButton(false)
+    pv.findViewById<android.view.View?>(androidx.media3.ui.R.id.exo_progress)?.visibility = android.view.View.GONE
+    pv.findViewById<android.view.View?>(androidx.media3.ui.R.id.exo_position)?.visibility = android.view.View.GONE
+    pv.findViewById<android.view.View?>(androidx.media3.ui.R.id.exo_duration)?.visibility = android.view.View.GONE
+  }
+
   private fun updatePictureInPictureParams(autoEnter: Boolean) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     try {
@@ -438,7 +481,7 @@ class VideoActivity : AppCompatActivity() {
         builder.setSourceRectHint(rect)
       }
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        builder.setAutoEnterEnabled(autoEnter)
+        builder.setAutoEnterEnabled(false)
       }
       setPictureInPictureParams(builder.build())
     } catch (error: Throwable) {
@@ -447,15 +490,7 @@ class VideoActivity : AppCompatActivity() {
   }
 
   private fun enterPipNow() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-    try {
-      val params = PictureInPictureParams.Builder()
-        .setAspectRatio(Rational(16, 9))
-        .build()
-      enterPictureInPictureMode(params)
-    } catch (error: Throwable) {
-      Log.w(TAG, "enterPictureInPictureMode failed: $error")
-    }
+    // Conexa-TV: PiP desactivado para evitar el doble audio al minimizar.
   }
 
   override fun onPictureInPictureModeChanged(isInPip: Boolean, newConfig: android.content.res.Configuration) {

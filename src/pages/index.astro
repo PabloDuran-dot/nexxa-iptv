@@ -6,7 +6,15 @@ import {
 	IconDeviceTv,
 	IconMovie,
 	IconStack2,
+	IconSettings,
+	IconLogout,
+	IconHeart,
+	IconDownload,
+	IconSearch,
 } from "@tabler/icons-svelte";
+
+const iconBtn =
+	"inline-flex items-center justify-center size-10 rounded-full border border-line bg-surface/80 backdrop-blur text-fg-3 hover:text-fg hover:border-accent focus-visible:text-fg focus-visible:border-accent transition-colors outline-none no-underline";
 ---
 
 <Layout>
@@ -24,12 +32,44 @@ import {
 			}
 			if (!hasEntries) {
 				document.documentElement.setAttribute("data-first-run", "true");
+				/* Conexa-TV: sin sesion -> directo a Usuario/Contrasena (no la tarjeta de bienvenida). */
+				window.location.replace("/login");
 			}
 		} catch (e) {}
 	</script>
 
 	<main
 		class="flex-1 w-full mx-auto px-4 py-6 md:px-6 lg:px-8 max-w-480 flex flex-col gap-6">
+
+		<header class="hub-topbar flex items-center gap-3 sm:gap-4 shrink-0">
+			<a href="/" aria-label="Conexa-TV"
+				class="flex items-center gap-2.5 shrink-0 no-underline outline-none">
+				<span class="hub-logo" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 876 1032" width="100%" height="100%">
+						<defs>
+							<linearGradient id="cnx-hub" x1="0" y1="0" x2="1" y2="1">
+								<stop offset="0" stop-color="#ad4190"></stop>
+								<stop offset="1" stop-color="#fab718"></stop>
+							</linearGradient>
+						</defs>
+						<path fill="url(#cnx-hub)" d="M340.0 32.0 L32.0 340.0 L32.0 831.0 L315.0 831.0 L320.0 1003.0 L847.0 1003.0 L847.0 788.0 L532.0 788.0 L531.0 620.0 L243.0 615.0 L243.0 432.0 L432.0 243.0 L628.0 244.0 L628.0 515.0 L843.0 515.0 L843.0 32.0 Z"></path>
+					</svg>
+				</span>
+				<span class="hub-wordmark">Conexa<span class="text-accent">-TV</span></span>
+			</a>
+			<span id="hub-clock" class="hidden md:block text-sm text-fg-3 tabular-nums ml-1"></span>
+			<div class="ml-auto flex items-center gap-1.5">
+				<a href="/search" aria-label="Buscar" title="Buscar" class={iconBtn}>
+					<IconSearch aria-hidden="true" stroke={1.75} class="size-5" />
+				</a>
+				<a href="/settings" aria-label="Ajustes" title="Ajustes" class={iconBtn}>
+					<IconSettings aria-hidden="true" stroke={1.75} class="size-5" />
+				</a>
+				<button id="hub-logout" type="button" aria-label="Cerrar sesion" title="Cerrar sesion" class={iconBtn}>
+					<IconLogout aria-hidden="true" stroke={1.75} class="size-5" />
+				</button>
+			</div>
+		</header>
 
 		<a
 			id="hub-expiration-banner"
@@ -56,8 +96,8 @@ import {
 			aria-label="Browse" data-i18n-attr="aria-label:aria.browse"
 			class="grid gap-3 sm:gap-4 shrink-0
 				grid-cols-1
-				landscape:grid-cols-[2fr_1fr] landscape:grid-rows-2
-				lg:grid-cols-[2fr_1fr] lg:grid-rows-2">
+				landscape:grid-cols-[1.7fr_1fr_1fr] landscape:grid-rows-2
+				lg:grid-cols-[1.7fr_1fr_1fr] lg:grid-rows-2">
 			<a
 				href="/livetv"
 				aria-label="Watch Live TV" data-i18n-attr="aria-label:aria.watchLiveTv"
@@ -93,7 +133,7 @@ import {
 						class="font-semibold tracking-[-0.02em] leading-[0.92] text-fg
 							group-hover:text-accent group-focus-visible:text-accent
 							transition-colors duration-200 ms-[-0.05em]"
-						style="font-size: clamp(3rem, 6vw + 1.5rem, 8.5rem);">
+						style="font-size: clamp(2.25rem, 4vw + 1rem, 5.5rem);">
 						Live TV
 					</h2>
 					<p
@@ -172,6 +212,62 @@ import {
 					</p>
 				</div>
 			</a>
+
+			<a
+				href="/favorites"
+				aria-label="Favoritos"
+				style="animation-delay: 350ms;"
+				class="tile-enter group relative overflow-hidden flex flex-col justify-between
+					rounded-2xl border border-line bg-surface
+					p-5 sm:p-6
+					min-h-28 landscape:min-h-0 lg:min-h-0
+					transition-[transform,border-color,background-color] duration-300 ease-out
+					hover:border-accent hover:bg-surface-2
+					focus-visible:border-accent focus-visible:bg-surface-2
+					hover:transform-[translateY(-2px)]
+					focus-visible:transform-[translateY(-2px)]">
+				<IconHeart
+					aria-hidden="true"
+					stroke={1.25}
+					class="relative z-10 size-9 sm:size-10 lg:size-12 text-fg-3 transition-colors duration-200 group-hover:text-accent group-focus-visible:text-accent"
+				/>
+				<div class="relative z-10 mt-auto pt-4">
+					<h2 class="text-2xl sm:text-3xl lg:text-5xl font-semibold tracking-[-0.02em] leading-[0.95]
+						text-fg group-hover:text-accent group-focus-visible:text-accent
+						transition-colors duration-200 ms-[-0.05em]">
+						Favoritos
+					</h2>
+					<p class="mt-1.5 text-sm text-fg-2">Tus canales y títulos guardados.</p>
+				</div>
+			</a>
+
+			<a
+				href="/downloads"
+				aria-label="Descargas"
+				style="animation-delay: 450ms;"
+				class="tile-enter group relative overflow-hidden flex flex-col justify-between
+					rounded-2xl border border-line bg-surface
+					p-5 sm:p-6
+					min-h-28 landscape:min-h-0 lg:min-h-0
+					transition-[transform,border-color,background-color] duration-300 ease-out
+					hover:border-accent hover:bg-surface-2
+					focus-visible:border-accent focus-visible:bg-surface-2
+					hover:transform-[translateY(-2px)]
+					focus-visible:transform-[translateY(-2px)]">
+				<IconDownload
+					aria-hidden="true"
+					stroke={1.25}
+					class="relative z-10 size-9 sm:size-10 lg:size-12 text-fg-3 transition-colors duration-200 group-hover:text-accent group-focus-visible:text-accent"
+				/>
+				<div class="relative z-10 mt-auto pt-4">
+					<h2 class="text-2xl sm:text-3xl lg:text-5xl font-semibold tracking-[-0.02em] leading-[0.95]
+						text-fg group-hover:text-accent group-focus-visible:text-accent
+						transition-colors duration-200 ms-[-0.05em]">
+						Descargas
+					</h2>
+					<p class="mt-1.5 text-sm text-fg-2">Mira sin conexión.</p>
+				</div>
+			</a>
 		</nav>
 
 		<HubStrips client:load />
@@ -194,13 +290,33 @@ import {
 	html[data-first-run="true"] #welcome {
 		display: flex;
 	}
+	html[data-first-run="true"] .hub-topbar {
+		display: none;
+	}
+	.hub-logo {
+		width: 30px;
+		height: 35px;
+		display: inline-flex;
+	}
+	.hub-logo svg {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+	.hub-wordmark {
+		font-weight: 800;
+		font-size: 1.15rem;
+		letter-spacing: -0.01em;
+		color: var(--color-fg);
+		line-height: 1;
+	}
 </style>
 
 <script>
 	import "../scripts/updater-startup.js";
 	import { log } from "@/scripts/lib/log.js";
 	import { t, LOCALE_EVENT } from "@/scripts/lib/i18n.js";
-	import { getEntries, getActiveEntry, loadCreds } from "@/scripts/lib/creds.js";
+	import { getEntries, getActiveEntry, loadCreds, restoreState } from "@/scripts/lib/creds.js";
 	import { getCached, hydrate as hydrateCache } from "@/scripts/lib/cache.js";
 	import { getRecents, ensureLoaded as ensurePrefsLoaded } from "@/scripts/lib/preferences.js";
 	import { getProgrammesSync, getNowNext, loadProgrammes } from "@/scripts/lib/epg-data.js";
@@ -221,17 +337,23 @@ import {
 			if (hour < 22) return t("hub.greeting.evening");
 			return t("hub.greeting.night");
 		};
+		const hubClock = document.getElementById("hub-clock");
 		const update = () => {
 			const now = new Date();
-			const time = new Intl.DateTimeFormat(undefined, {
+			const time = new Intl.DateTimeFormat("es", {
 				hour: "numeric",
 				minute: "2-digit",
+			}).format(now);
+			const dateStr = new Intl.DateTimeFormat("es", {
+				day: "numeric",
+				month: "long",
 			}).format(now);
 			const parts = [greet(now.getHours()), time];
 			if (heroChannelCount > 0) {
 				parts.push(t("hub.channelCount", { count: heroChannelCount.toLocaleString() }));
 			}
 			eyebrow.textContent = parts.join(" · ");
+			if (hubClock) hubClock.textContent = `${time} · ${dateStr}`;
 		};
 		update();
 		setInterval(update, 30_000);
@@ -243,6 +365,10 @@ import {
 		const entries = await getEntries();
 		const hasEntries = entries.length > 0;
 		document.documentElement.toggleAttribute("data-first-run", !hasEntries);
+		if (!hasEntries) {
+			// Conexa-TV: sin lista => ir al login (usuario/contrasena), nunca la tarjeta "Elige algo que ver".
+			try { window.location.replace("/login"); } catch (e) {}
+		}
 		return hasEntries;
 	}
 
@@ -425,4 +551,9 @@ import {
 		document.addEventListener("xt:active-changed", setupTileArt);
 		document.addEventListener("xt:catalog-warmed", setupTileArt);
 	}
+
+	document.getElementById("hub-logout")?.addEventListener("click", async () => {
+		try { await restoreState({ entries: [], selectedId: "" }); } catch (e) {}
+		location.href = "/login";
+	});
 </script>

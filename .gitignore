@@ -45,3 +45,17 @@ store-listings.md
 
 .ds*
 .de*
+
+# Firma release (NO subir)
+conexa-release.jks
+*.jks
+*.keystore
+
+# APK / AAB y artefactos de compilacion (NO subir - pesan demasiado para GitHub, limite 100MB)
+*.apk
+*.aab
+# salidas de build (se regeneran al compilar)
+src-tauri/gen/android/app/build/
+src-tauri/gen/android/.gradle/
+src-tauri/gen/android/app/.cxx/
+src-tauri/target/

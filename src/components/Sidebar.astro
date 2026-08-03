@@ -12,35 +12,29 @@ import {
   IconSparkles,
   IconStar,
   IconBookmark,
+  IconLogout,
 } from "@tabler/icons-svelte"
 import PlaylistSwitcher from "@/components/PlaylistSwitcher.svelte"
 
 const path = Astro.url.pathname.replace(/\/$/, "") || "/"
+const isHub = path === "/"
 
 const items = [
-  { href: "/",                key: "nav.home",          label: "Home",            Icon: IconHome,         match: (p) => p === "/" },
   { href: "/livetv",          key: "nav.livetv",        label: "Live TV",         Icon: IconDeviceTv,     match: (p) => p === "/livetv" || p.startsWith("/livetv/") },
   { href: "/movies",          key: "nav.movies",        label: "Movies",          Icon: IconMovie,        match: (p) => p === "/movies" || p.startsWith("/movies/") },
   { href: "/series",          key: "nav.series",        label: "Series",          Icon: IconStack2,       match: (p) => p === "/series" || p.startsWith("/series/") },
   { href: "/favorites",       key: "nav.favorites",     label: "Favorites",       Icon: IconStar,         match: (p) => p === "/favorites" || p.startsWith("/favorites/") },
-  { href: "/watchlist",       key: "nav.watchlist",     label: "Watchlist",       Icon: IconBookmark,     match: (p) => p === "/watchlist" || p.startsWith("/watchlist/") },
-  { href: "/recently-added",  key: "nav.recentlyAdded", label: "Recently added",  Icon: IconSparkles,     match: (p) => p === "/recently-added" || p.startsWith("/recently-added/") },
-  { href: "/epg",             key: "nav.epg",           label: "EPG",             Icon: IconCalendarTime, match: (p) => p === "/epg" || p.startsWith("/epg/") },
   { href: "/downloads",       key: "nav.downloads",     label: "Downloads",       Icon: IconDownload,     match: (p) => p === "/downloads" || p.startsWith("/downloads/"), id: "nav-downloads" },
 ]
 
 const tabItems = [
-  items.find((i) => i.href === "/"),
   items.find((i) => i.href === "/livetv"),
   items.find((i) => i.href === "/movies"),
   items.find((i) => i.href === "/series"),
+  items.find((i) => i.href === "/favorites"),
 ]
 
 const moreItems = [
-  { href: "/favorites",      key: "nav.favorites",     label: "Favorites",      Icon: IconStar,     match: (p) => p === "/favorites" || p.startsWith("/favorites/") },
-  { href: "/watchlist",      key: "nav.watchlist",     label: "Watchlist",      Icon: IconBookmark, match: (p) => p === "/watchlist" || p.startsWith("/watchlist/") },
-  { href: "/recently-added", key: "nav.recentlyAdded", label: "Recently added", Icon: IconSparkles,     match: (p) => p === "/recently-added" || p.startsWith("/recently-added/") },
-  { href: "/epg",            key: "nav.epg",           label: "EPG",            Icon: IconCalendarTime, match: (p) => p === "/epg" || p.startsWith("/epg/") },
   { href: "/downloads",      key: "nav.downloads",     label: "Downloads",      Icon: IconDownload,     match: (p) => p === "/downloads" || p.startsWith("/downloads/"), id: "mobile-more-downloads" },
   { href: "/settings",       key: "nav.settings",      label: "Settings",       Icon: IconSettings, match: (p) => p === "/settings"  || p.startsWith("/settings/") },
 ]
@@ -50,6 +44,7 @@ const settingsActive = path === "/settings" || path.startsWith("/settings/")
 ---
 
 <aside
+  data-hub={isHub ? "true" : "false"}
   class="hidden md:flex landscape-phone:flex md:order-first landscape-phone:order-first
          shrink-0 flex-col gap-2 border-r border-line bg-bg
          w-16 lg:w-64
@@ -65,41 +60,33 @@ const settingsActive = path === "/settings" || path.startsWith("/settings/")
 
   <a
     href="/"
-    aria-label="Nexxa IPTV - Home"
+    aria-label="Conexa-TV - Home"
     data-i18n-attr="aria-label:sidebar.brandHome"
     class="brand-mark group [view-transition-name:brand-mark]
            hidden lg:flex items-center gap-3 px-2 py-2
            justify-center lg:justify-start outline-none">
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="8 58 224 124"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-      class="brand-mark__svg shrink-0 h-4 w-auto text-accent">
-      <g class="brand-mark__mark">
-        <path
-          id="brand-mark-path"
-          class="brand-mark__base brand-mark__base--stroke"
-          d="M65.6 70.2 A50 50 0 1 1 20.2 115.6" />
-        <circle class="brand-mark__base brand-mark__base--fill" cx="34.6" cy="84.6" r="9" />
-        <circle class="brand-mark__base brand-mark__base--stroke" cx="170" cy="120" r="50" />
-        <rect class="brand-mark__base brand-mark__base--fill" x="146.5" y="94" width="13" height="52" rx="6.5" />
-        <rect class="brand-mark__base brand-mark__base--fill" x="164.5" y="102" width="13" height="36" rx="6.5" />
-        <rect class="brand-mark__base brand-mark__base--fill" x="182.5" y="110" width="13" height="20" rx="6.5" />
-      </g>
-      <g class="brand-mark__trail">
-        <circle r="11.5" fill="currentColor" opacity="1"    class="brand-mark__dot brand-mark__dot--1" />
-        <circle r="9.5"  fill="currentColor" opacity="0.75" class="brand-mark__dot brand-mark__dot--2" />
-        <circle r="8"    fill="currentColor" opacity="0.55" class="brand-mark__dot brand-mark__dot--3" />
-        <circle r="6.5"  fill="currentColor" opacity="0.4"  class="brand-mark__dot brand-mark__dot--4" />
-        <circle r="5"    fill="currentColor" opacity="0.25" class="brand-mark__dot brand-mark__dot--5" />
-        <circle r="3.5"  fill="currentColor" opacity="0.14" class="brand-mark__dot brand-mark__dot--6" />
-      </g>
-    </svg>
-    <span class="hidden lg:inline-flex items-baseline truncate text-[0.9375rem] tracking-[-0.02em]">
-      <span class="font-semibold text-fg">Nexxa&nbsp;</span><span class="font-extrabold text-accent tracking-[0.04em] ml-[0.05em]">IPTV</span>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 876 1032" aria-hidden="true" class="brand-mark__svg shrink-0 h-4 w-auto text-accent-2"><path d="M340 32 L32 340 L32 831 L315 831 L320 1003 L847 1003 L847 788 L532 788 L531 620 L243 615 L243 432 L432 243 L628 244 L628 515 L843 515 L843 32 Z" fill="currentColor"/></svg>
+    <span class="hidden lg:inline-flex flex-col leading-none truncate">
+      <span class="font-extrabold text-fg text-[0.95rem] tracking-[-0.01em]">Conexa<span class="text-accent">-TV</span></span>
     </span>
+  </a>
+
+  <a
+    href="/"
+    aria-label="Inicio"
+    title="Inicio"
+    aria-current={isHub ? "page" : undefined}
+    class:list={[
+      "mt-2 flex items-center gap-3 rounded-xl px-2.5 py-2.5 min-h-11",
+      "justify-center lg:justify-start",
+      "border border-line bg-surface",
+      "transition-colors outline-none",
+      isHub
+        ? "bg-surface-2 text-fg ring-1 ring-accent/40 border-transparent"
+        : "text-fg-2 hover:bg-surface-2 hover:text-fg focus-visible:bg-surface-2 focus-visible:text-fg focus-visible:border-accent",
+    ]}>
+    <IconHome aria-hidden="true" stroke={isHub ? 2 : 1.75} class:list={["size-5 shrink-0", isHub ? "text-accent" : "text-fg-3"]} />
+    <span class="hidden lg:inline truncate text-sm font-medium">Inicio</span>
   </a>
 
   {(() => {
@@ -129,7 +116,7 @@ const settingsActive = path === "/settings" || path.startsWith("/settings/")
     )
   })()}
 
-  <nav class="flex flex-col gap-1 flex-1 mt-1" aria-label="Main" data-i18n-attr="aria-label:sidebar.mainLabel">
+  <nav class:list={["flex flex-col gap-1 flex-1 mt-1"]} aria-label="Main" data-i18n-attr="aria-label:sidebar.mainLabel">
     {items.map(({ href, key, label, Icon, match, id }) => {
       const active = match(path)
       const isDownloads = id === "nav-downloads"
@@ -203,8 +190,8 @@ const settingsActive = path === "/settings" || path.startsWith("/settings/")
     class="hidden lg:block px-2.5 text-2xs text-fg-3 tabular-nums truncate empty:hidden">
   </div>
 
-  <div class="flex flex-col gap-1 pt-2 border-t border-line">
-    <div class="hidden lg:block">
+  <div class="mt-auto flex flex-col gap-1 pt-2 border-t border-line">
+    <div class="hidden">
       <PlaylistSwitcher client:load />
     </div>
     <a
@@ -234,13 +221,23 @@ const settingsActive = path === "/settings" || path.startsWith("/settings/")
         Settings
       </span>
     </a>
+    <button
+      id="btn-logout"
+      type="button"
+      aria-label="Cerrar sesion"
+      title="Cerrar sesion"
+      class="flex items-center gap-3 rounded-xl px-2.5 py-2.5 min-h-11 justify-center lg:justify-start transition-colors outline-none hover:bg-surface-2 focus-visible:bg-surface-2 text-fg-2 hover:text-fg focus-visible:text-fg">
+      <IconLogout aria-hidden="true" stroke={1.75} class="size-5 shrink-0 text-fg-3" />
+      <span class="hidden lg:inline truncate text-sm font-medium">Cerrar sesion</span>
+    </button>
   </div>
 </aside>
 
-<!-- Portrait phone bottom nav. -->
+<!-- Portrait phone bottom nav. Conexa-TV: OCULTA — se reemplaza por la barra
+     "Inicio" (volver al hub) del Layout. El hub se navega con los mosaicos. -->
 <nav
   data-mobile-nav
-  class="md:hidden landscape-phone:hidden order-last
+  class="hidden
          relative z-30
          shrink-0 flex flex-col bg-bg/95 backdrop-blur
          pb-[max(0.25rem,env(safe-area-inset-bottom))]
@@ -332,12 +329,24 @@ const settingsActive = path === "/settings" || path.startsWith("/settings/")
           </li>
         )
       })}
+      <li>
+        <button
+          id="btn-logout-mobile"
+          type="button"
+          aria-label="Cerrar sesion"
+          class="group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 min-h-12 transition-colors outline-none hover:bg-surface-2 focus-visible:bg-surface-2 text-fg-2 hover:text-fg focus-visible:text-fg">
+          <span class="relative flex size-10 shrink-0 items-center justify-center rounded-lg ring-1 transition-colors bg-surface ring-line group-hover:ring-line-soft">
+            <IconLogout aria-hidden="true" stroke={1.75} class="size-5 shrink-0 text-fg-2" />
+          </span>
+          <span class="truncate text-sm font-medium">Cerrar sesion</span>
+        </button>
+      </li>
     </ul>
   </div>
 
   <!-- Tab row: 2 destinations | More | 2 destinations. -->
   <div class="flex items-stretch border-t border-line">
-    {tabItems.slice(0, 2).map(({ href, key, label, Icon, match }) => {
+    {tabItems.slice(0, 4).map(({ href, key, label, Icon, match }) => {
       const active = match(path)
       return (
         <a
@@ -412,7 +421,7 @@ const settingsActive = path === "/settings" || path.startsWith("/settings/")
       </span>
     </button>
 
-    {tabItems.slice(2).map(({ href, key, label, Icon, match }) => {
+    {tabItems.slice(4).map(({ href, key, label, Icon, match }) => {
       const active = match(path)
       return (
         <a
@@ -691,4 +700,18 @@ const settingsActive = path === "/settings" || path.startsWith("/settings/")
     .brand-mark__trail { display: none; }
     .brand-mark__mark { opacity: 0.7; }
   }
+</style>
+
+<script>
+  import { restoreState } from "@/scripts/lib/creds.js"
+  async function conexaLogout() {
+    try { await restoreState({ entries: [], selectedId: "" }) } catch {}
+    location.href = "/login"
+  }
+  document.getElementById("btn-logout")?.addEventListener("click", conexaLogout)
+  document.getElementById("btn-logout-mobile")?.addEventListener("click", conexaLogout)
+</script>
+
+<style>
+  aside[data-hub="true"] { display: none !important; }
 </style>

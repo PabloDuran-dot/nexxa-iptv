@@ -35,6 +35,7 @@ import {
   inferExt,
   getLocalPlayableSrc,
   getLocalDownloadPath,
+  getNativeLocalSrc,
   tryAndroidIntentPlayback,
   DOWNLOADS_LIST_EVENT,
   DOWNLOAD_PROGRESS_EVENT,
@@ -467,12 +468,13 @@ async function startPlayback() {
     getAndroidNativePlayerEnabled() &&
     activePlaylistId
   ) {
+    const nativeUrl = (await getNativeLocalSrc(detailSrc)) || playSrc
     const launched = launchAndroidNativeVodWithProgress({
       playlistId: activePlaylistId,
       contentKey: `vod:${movie.id}`,
       kind: "vod",
       id: movie.id,
-      url: playSrc,
+      url: nativeUrl,
       title: movie.name,
       posterUrl: movie.logo || "",
       startMs: Math.max(0, resumePos) * 1000,
@@ -618,7 +620,7 @@ function pushMoviePresence() {
     details: movie.name || t("detail.discord.watchingMovie") || "Watching a movie",
     state: movie.year ? `Released ${movie.year}` : "Movie",
     largeImage: movie.logo || "logo",
-    largeText: movie.name || "Nexxa IPTV",
+    largeText: movie.name || "Conexa-TV",
     smallImage: "movie",
     smallText: "Movie",
     startTimestamp: Date.now(),

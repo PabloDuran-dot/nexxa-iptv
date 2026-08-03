@@ -287,11 +287,12 @@ export function setCloseToTray(on) {
 // Storage: "1" for opt-in. Default ("" / missing) keeps the existing
 // in-WebView path unchanged.
 export function getAndroidNativePlayerEnabled() {
-  return readLS(KEY_ANDROID_NATIVE_PLAYER, "") === "1"
+  // Default ON (Nexxa): ExoPlayer handles HEVC + raw TS far better than the WebView.
+  return readLS(KEY_ANDROID_NATIVE_PLAYER, "1") !== "0"
 }
 
 export function setAndroidNativePlayerEnabled(on) {
-  writeLS(KEY_ANDROID_NATIVE_PLAYER, on ? "1" : "")
+  writeLS(KEY_ANDROID_NATIVE_PLAYER, on ? "1" : "0")
   document.dispatchEvent(
     new CustomEvent(ANDROID_NATIVE_PLAYER_EVENT, { detail: { value: !!on } })
   )

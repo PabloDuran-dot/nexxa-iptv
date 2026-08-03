@@ -19,7 +19,7 @@ export async function injectVersion() {
             .querySelector('meta[name="x-app-version"]')
             ?.getAttribute('content')
         if (!tag) return
-        badge.textContent = `Nexxa IPTV v${tag}`
+        badge.textContent = `Conexa-TV v${tag}`
     }
 
     try {

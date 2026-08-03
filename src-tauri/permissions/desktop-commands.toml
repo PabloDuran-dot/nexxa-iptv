@@ -6,7 +6,7 @@
 
 [[permission]]
 identifier = "allow-desktop-commands"
-description = "Local-origin access to Nexxa IPTV's desktop-only commands."
+description = "Local-origin access to AstroTV's desktop-only commands."
 commands.allow = [
     "discord_set_activity",
     "discord_clear",

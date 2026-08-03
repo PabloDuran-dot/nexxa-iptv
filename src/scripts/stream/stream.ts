@@ -99,6 +99,7 @@ import {
   loadProgrammes,
   getProgrammesSync,
   getNowNext,
+  getNowNextSmart,
   effectiveTvgId,
   displayedToUtcMs,
   utcToDisplayedMs,
@@ -231,7 +232,13 @@ const listStatus = document.getElementById("list-status")
 
 const searchEl = document.getElementById("search")
 const currentEl = document.getElementById("current")
+document.getElementById("player-wrap")?.addEventListener("dblclick", () => {
+  if (currentlyPlayingId == null) return
+  const ch = all.find((c) => c.id === currentlyPlayingId)
+  try { play(currentlyPlayingId, ch?.name || "") } catch {}
+})
 const epgList = document.getElementById("epg-list")
+const epgTimeline = document.getElementById("epg-timeline")
 const epgPanel = document.getElementById("epg")
 const epgDayIndicator = document.getElementById("epg-day-indicator")
 
@@ -481,14 +488,116 @@ function fmtNowTimeRange(start, stop) {
   }
 }
 
+// ----------------------------------------------------------------------------
+// Conexa-TV: guia de programacion por canal (robusta)
+// El XMLTV completo depende de que el tvg-id (o el nombre) coincida, y muchos
+// proveedores no lo respetan -> "no hay programas para la tvg-id". El endpoint
+// Xtream get_short_epg va por stream_id, asi que SIEMPRE corresponde al canal.
+// Se pide de forma perezosa solo para las filas visibles, con cache y limite de
+// concurrencia para no saturar dispositivos TV debiles.
+// ----------------------------------------------------------------------------
+const shortEpgByStream = new Map() // id -> { progs: Array|null, at: number }
+const shortEpgInflight = new Set()
+const shortEpgQueue: any[] = []
+let shortEpgActive = 0
+const SHORT_EPG_MAX_CONCURRENT = 3
+const SHORT_EPG_TTL_MS = 15 * 60 * 1000
+
+function nowNextFromProgs(progs, atMs?) {
+  const now = atMs || Date.now()
+  let current = null
+  let next = null
+  for (const p of progs) {
+    if (p.start <= now && now < p.stop) current = p
+    else if (p.start > now && (!next || p.start < next.start)) next = p
+  }
+  return { current, next }
+}
+
+function queueShortEpg(streamId) {
+  if (!creds?.host) return
+  if (shortEpgInflight.has(streamId)) return
+  const cached = shortEpgByStream.get(streamId)
+  if (cached && Date.now() - cached.at < SHORT_EPG_TTL_MS) return
+  shortEpgInflight.add(streamId)
+  shortEpgQueue.push(streamId)
+  pumpShortEpg()
+}
+
+function pumpShortEpg() {
+  while (shortEpgActive < SHORT_EPG_MAX_CONCURRENT && shortEpgQueue.length) {
+    const id = shortEpgQueue.shift()
+    shortEpgActive++
+    void fetchShortEpgNowNext(id)
+  }
+}
+
+async function fetchShortEpgNowNext(streamId) {
+  try {
+    const r = await xtreamApiFetch("get_short_epg", {
+      stream_id: String(streamId),
+      limit: "8",
+    })
+    if (!r.ok) throw new Error("epg")
+    const data = await r.json()
+    const items = Array.isArray(data?.epg_listings)
+      ? data.epg_listings
+      : Array.isArray(data)
+      ? data
+      : []
+    const progs = items
+      .map((it) => ({
+        start: Number(it.start_timestamp || it.start) * 1000,
+        stop: Number(it.stop_timestamp || it.end) * 1000,
+        title: maybeB64ToUtf8(it.title || it.title_raw || ""),
+      }))
+      .filter((p) => Number.isFinite(p.start) && Number.isFinite(p.stop) && p.stop > p.start)
+      .sort((a, b) => a.start - b.start)
+    shortEpgByStream.set(streamId, { progs: progs.length ? progs : null, at: Date.now() })
+  } catch {
+    shortEpgByStream.set(streamId, { progs: null, at: Date.now() })
+  } finally {
+    shortEpgInflight.delete(streamId)
+    shortEpgActive--
+    pumpShortEpg()
+    try { repaintRowNowSlot(streamId) } catch {}
+  }
+}
+
+function repaintRowNowSlot(streamId) {
+  if (!viewport) return
+  const idx = filtered.findIndex((c) => c.id === streamId)
+  if (idx < 0) return
+  const row = viewport.querySelector(`.channel-row[data-idx="${idx}"]`)
+  if (!row) return
+  const slot = row.querySelector(".channel-now-slot")
+  const playBtn = row.querySelector("[data-role='play']")
+  const ch = filtered[idx]
+  if (slot && ch) paintNowSlot(slot, playBtn, ch)
+}
+
 function paintNowSlot(slot, playBtn, ch) {
   if (!slot) return
   slot.replaceChildren()
   const state = activePlaylistId ? getProgrammesSync(activePlaylistId) : null
-  if (!state) return
   const tvgId = effectiveTvgId(ch, activePlaylistId)
-  if (!tvgId) return
-  const { current, next } = getNowNext(state.programmes, tvgId)
+  let current = null
+  let next = null
+  if (state && tvgId) {
+    const smart = getNowNextSmart(state, tvgId, ch.name)
+    current = smart.current
+    next = smart.next
+  }
+  // Respaldo por stream_id (get_short_epg) cuando el XMLTV no coincide.
+  if (!current && !next && creds?.host && !ch.unresolved) {
+    const cached = shortEpgByStream.get(ch.id)
+    if (cached && cached.progs) {
+      const nn = nowNextFromProgs(cached.progs)
+      current = nn.current
+      next = nn.next
+    }
+    queueShortEpg(ch.id)
+  }
   if (!current && !next) return
 
   if (current) {
@@ -512,17 +621,17 @@ function paintNowSlot(slot, playBtn, ch) {
   } else if (next) {
     const line = document.createElement("div")
     line.className = "channel-now channel-now--upcoming"
-    line.textContent = `Next: ${next.title}`
+    line.textContent = `Sigue: ${next.title}`
     slot.appendChild(line)
   }
 
   if (playBtn) {
     const parts = [ch.name || ""]
     if (current) {
-      parts.push(`Now: ${current.title} (${fmtNowTimeRange(current.start, current.stop)})`)
+      parts.push(`Ahora: ${current.title} (${fmtNowTimeRange(current.start, current.stop)})`)
     }
     if (next) {
-      parts.push(`Next: ${next.title} (${fmtNowTimeRange(next.start, next.stop)})`)
+      parts.push(`Sigue: ${next.title} (${fmtNowTimeRange(next.start, next.stop)})`)
     }
     playBtn.title = parts.filter(Boolean).join("\n")
   }
@@ -594,7 +703,15 @@ function renderVirtual() {
     if (ch.unresolved) {
       playBtn.setAttribute("aria-disabled", "true")
     }
-    playBtn.onclick = () => play(ch.id, ch.name)
+    let clickTimer = null
+    playBtn.onclick = () => {
+      if (clickTimer) return
+      clickTimer = setTimeout(() => { clickTimer = null; play(ch.id, ch.name, { preview: true }) }, 260)
+    }
+    playBtn.ondblclick = () => {
+      if (clickTimer) { clearTimeout(clickTimer); clickTimer = null }
+      play(ch.id, ch.name)
+    }
 
     const logo = document.createElement("div")
     logo.className =
@@ -682,7 +799,20 @@ function renderVirtual() {
 
     attachChannelContextMenu(row, ch)
 
-    row.append(playBtn, starBtn)
+    const menuBtn = document.createElement("button")
+    menuBtn.type = "button"
+    menuBtn.dataset.role = "menu"
+    menuBtn.className =
+      "menu-btn flex shrink-0 h-11 w-9 items-center justify-center rounded-lg text-fg-3 hover:text-fg hover:bg-surface-2 focus:text-fg focus:bg-surface-2 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+    menuBtn.setAttribute("aria-label", "Opciones de " + (ch.name || "canal"))
+    menuBtn.title = "Opciones"
+    menuBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>'
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation()
+      const r = menuBtn.getBoundingClientRect()
+      openChannelMenu(ch, row, { x: r.left, y: r.bottom })
+    })
+    row.append(playBtn, menuBtn, starBtn)
     frag.appendChild(row)
   }
 
@@ -875,7 +1005,7 @@ function openChannelMenu(channel, anchor, point) {
   testItem.focus({ preventScroll: true })
 }
 
-const LONG_PRESS_MS = 500
+const LONG_PRESS_MS = 650
 function attachChannelContextMenu(row, channel) {
   row.addEventListener("contextmenu", (event) => {
     event.preventDefault()
@@ -907,7 +1037,7 @@ function attachChannelContextMenu(row, channel) {
     if (event.pointerType !== "touch") return
     const dx = Math.abs(event.clientX - pressX)
     const dy = Math.abs(event.clientY - pressY)
-    if (dx > 8 || dy > 8) cancelPress()
+    if (dx > 6 || dy > 6) cancelPress()
   })
   row.addEventListener("pointerup", () => cancelPress())
   row.addEventListener("pointercancel", () => cancelPress())
@@ -1225,7 +1355,7 @@ const applyFilter = () => {
     : "default"
   out = sortChannelsForView(out, sortMode, scoreById)
 
-  listStatus.textContent = `${out.length.toLocaleString()} of ${all.length.toLocaleString()} channels`
+  listStatus.textContent = `${out.length.toLocaleString()} de ${all.length.toLocaleString()} canales`
   mountVirtualList(out)
 }
 
@@ -1264,7 +1394,7 @@ async function ensureCategoryMap() {
 
 function showEmptyState() {
   if (listStatus) {
-    listStatus.innerHTML = `No playlist selected. <a href="/login" class="text-accent underline">Add one</a>.`
+    listStatus.innerHTML = `Sin lista seleccionada.`
   }
   filtered = []
   if (spacer) spacer.style.height = "0px"
@@ -1284,11 +1414,12 @@ function fmtAge(ms) {
 function paintChannels(data, fromCache, age) {
   all = data
   listStatus.textContent =
-    `${all.length.toLocaleString()} channels` +
+    `${all.length.toLocaleString()} canales` +
     (fromCache ? ` · cached, ${fmtAge(age)}` : "")
   picker.rerender()
   applyFilter()
   maybeAutoplayFromUrl()
+  maybeAutoplayFirst()
   ensureEpgLoaded()
 }
 
@@ -1298,6 +1429,15 @@ function ensureEpgLoaded() {
 }
 
 let autoplayConsumed = false
+function maybeAutoplayFirst() {
+  // Conexa-TV: al entrar a TV en vivo, previsualiza el primer canal en el mini.
+  if (autoplayConsumed) return
+  if (currentlyPlayingId) return
+  const first = all.find((c) => !c.unresolved)
+  if (!first) return
+  autoplayConsumed = true
+  try { play(first.id, first.name, { preview: true }) } catch {}
+}
 function maybeAutoplayFromUrl() {
   if (autoplayConsumed) return
   let id = null
@@ -1811,6 +1951,14 @@ async function mountEmbeddedPlayer(backend, opts) {
       pictureInPictureToggle: !hasNativePipBridge,
       playbackRateMenuButton: !wantLiveUi,
       fullscreenToggle: true,
+      // Conexa-TV: en TV en vivo (miniatura) quitamos la linea de tiempo /
+      // barra de progreso y el contador (-0:23). Confunde porque es en directo.
+      // En catch-up (liveui:false) SI se conserva para poder retroceder.
+      progressControl: !wantLiveUi,
+      remainingTimeDisplay: !wantLiveUi,
+      currentTimeDisplay: false,
+      durationDisplay: false,
+      timeDivider: false,
     },
   })
   if (mounted.kind !== "embedded") return null
@@ -2517,6 +2665,10 @@ function armDeadAudioWatchdog() {
   clearDeadAudioWatchdog()
   const ctx = lastPlayContext
   if (!ctx) return
+  // Conexa-TV: en la miniatura (previsualizacion) no molestamos con avisos de
+  // audio; el sonido completo llega al abrir en pantalla completa (reproductor
+  // nativo con decodificador AC3/E-AC3). Evita el mensaje "no se pudo decodificar".
+  if (ctx.preview) return
   if (ctx.audioProxied) return
   if (deadAudioNotifiedSeq === ctx.seq) return
   const seqAtArm = ctx.seq
@@ -2834,7 +2986,7 @@ function pushDiscordPresence(channel, kind) {
     details: `Watching ${channel.name || `Channel ${channel.id}`}`,
     state: stateLine || (kind === "live" ? "Live TV" : ""),
     largeImage: safeLogo || "logo",
-    largeText: activePlaylistTitle || "Nexxa IPTV",
+    largeText: activePlaylistTitle || "Conexa-TV",
     smallImage: "live",
     smallText: "Live",
     startTimestamp: Date.now(),
@@ -2932,7 +3084,7 @@ async function launchNativeLiveSession(initialStreamId, initialName) {
   return launched
 }
 
-async function play(streamId, name) {
+async function play(streamId, name, opts = {}) {
   const targetChannel = all.find((channel) => channel.id === streamId)
   if (targetChannel?.unresolved) {
     void stopAudioTranscode()
@@ -2964,8 +3116,19 @@ async function play(streamId, name) {
   if (!currentEl) return
   // Native ExoPlayer Activity path (opt-in via Settings). Hands off the full
   // playback session including channel switching. Returns early if successful.
-  if (await tryLaunchNativeLive(streamId, name)) {
-    return
+  // 1 clic = previsualizar en el mini (embebido); 2 clics = pantalla completa (nativo)
+  if (!opts.preview) {
+    // Cortar el mini reproductor para que no quede sonando (evita el doble audio)
+    try { vjs?.pause?.() } catch {}
+    try { void stopAudioTranscode() } catch {}
+    try {
+      getPlayerWrap()?.querySelectorAll("video, audio").forEach((el) => {
+        try { (el as HTMLMediaElement).pause(); (el as HTMLMediaElement).removeAttribute("src"); (el as HTMLMediaElement).load?.() } catch {}
+      })
+    } catch {}
+    if (await tryLaunchNativeLive(streamId, name)) {
+      return
+    }
   }
 
   const src = hasDirectUrl(streamId)
@@ -3055,15 +3218,7 @@ async function play(streamId, name) {
     if (shouldWarnHevc(name)) wrap.appendChild(buildHevcBadge())
     currentEl.appendChild(wrap)
 
-    const btn = document.createElement("button")
-    btn.id = "pip-btn"
-    btn.type = "button"
-    btn.title = "Picture-in-Picture"
-    btn.setAttribute("aria-label", "Picture-in-Picture")
-    btn.className = "shrink-0 inline-flex items-center justify-center min-h-11 min-w-11 px-3.5 rounded-xl border border-line bg-surface text-sm text-fg hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:border-accent transition-colors"
-    btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M19 4a3 3 0 0 1 3 3v4a1 1 0 0 1 -2 0v-4a1 1 0 0 0 -1 -1h-14a1 1 0 0 0 -1 1v10a1 1 0 0 0 1 1h6a1 1 0 0 1 0 2h-6a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3z"/><path d="M20 13a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2z"/></svg>`
-    btn.addEventListener("click", () => { if (vjs) togglePip(vjs) })
-    currentEl.appendChild(btn)
+    // (PiP del navegador retirado: no funciona en el WebView de Android)
 
     const scaleBtn = document.createElement("button")
     scaleBtn.id = "display-mode-btn"
@@ -3175,6 +3330,7 @@ async function play(streamId, name) {
     nativeFallbackTried: false,
     mime: mountMime,
     isLive: true,
+    preview: !!opts.preview,
     audioProxied,
     audioProxySessionId,
   }
@@ -3957,9 +4113,38 @@ function isEpgEntryPlaying(entryStartMs, entryStopMs, isLive, isM3uSource) {
   return isLive && currentlyPlayingId === epgListChannelId
 }
 
+function renderEpgTimeline(data) {
+  if (!epgTimeline) return
+  if (!data || !data.length) { epgTimeline.hidden = true; epgTimeline.innerHTML = ""; return }
+  const PPM = 5 // px por minuto (1h = 300px)
+  const now = Date.now()
+  const startMs = Math.floor(data[0].start / 3600000) * 3600000
+  const endMs = data[data.length - 1].stop
+  const width = Math.max(1, Math.round((endMs - startMs) / 60000 * PPM))
+  let ticks = ""
+  for (let ms = startMs; ms <= endMs; ms += 3600000) {
+    const left = Math.round((ms - startMs) / 60000 * PPM)
+    ticks += `<div class="epg-tl-tick" style="left:${left}px"><span>${fmtTime(ms / 1000)}</span></div>`
+  }
+  const blocks = data.map((p) => {
+    const left = Math.round((p.start - startMs) / 60000 * PPM)
+    const w = Math.max(28, Math.round((p.stop - p.start) / 60000 * PPM) - 2)
+    const live = p.start <= now && now < p.stop
+    return `<div class="epg-tl-block${live ? " is-live" : ""}" style="left:${left}px;width:${w}px" title="${escapeHtml(p.title)}"><span class="epg-tl-title">${escapeHtml(p.title)}</span><span class="epg-tl-time">${fmtTime(p.start / 1000)}\u2013${fmtTime(p.stop / 1000)}</span></div>`
+  }).join("")
+  let nowLine = ""
+  if (now >= startMs && now <= endMs) {
+    const left = Math.round((now - startMs) / 60000 * PPM)
+    nowLine = `<div class="epg-tl-now" style="left:${left}px"></div>`
+  }
+  epgTimeline.innerHTML = `<div class="epg-tl-track" style="width:${width}px"><div class="epg-tl-ruler">${ticks}</div><div class="epg-tl-blocks" style="width:${width}px">${blocks}${nowLine}</div></div>`
+  epgTimeline.hidden = false
+  if (now >= startMs) epgTimeline.scrollLeft = Math.max(0, Math.round((now - startMs) / 60000 * PPM) - 90)
+}
+
 async function loadEPG(streamId) {
   if (!epgList) return
-  epgList.innerHTML = `<div class="text-fg-3">Loading EPG…</div>`
+  epgList.innerHTML = `<div class="text-fg-3">Cargando EPG…</div>`
   epgListData = []
   if (epgDayIndicator) epgDayIndicator.textContent = ""
   epgListChannelId = streamId
@@ -3978,7 +4163,8 @@ async function loadEPG(streamId) {
       ? data
       : []
     if (!items.length) {
-      epgList.innerHTML = `<div class="text-fg-3">No EPG available.</div>`
+      epgList.innerHTML = `<div class="text-fg-3">Sin EPG disponible.</div>`
+      renderEpgTimeline([])
       if (epgDayIndicator) epgDayIndicator.textContent = ""
       return
     }
@@ -4030,10 +4216,12 @@ async function loadEPG(streamId) {
           </button>`
       })
       .join("")
+    renderEpgTimeline(epgListData)
     updateEpgDayIndicator()
   } catch (e) {
     log.error(e)
-    epgList.innerHTML = `<div class="text-bad">Failed to load EPG.</div>`
+    epgList.innerHTML = `<div class="text-bad">No se pudo cargar el EPG.</div>`
+    renderEpgTimeline([])
     if (epgDayIndicator) epgDayIndicator.textContent = ""
   }
 }

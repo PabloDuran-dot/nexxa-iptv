@@ -60,7 +60,7 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:hardwareAccelerated="true"
-            android:supportsPictureInPicture="true"
+            android:supportsPictureInPicture="false"
             android:resizeableActivity="true"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
             android:label="@string/main_activity_title">
@@ -77,7 +77,7 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:hardwareAccelerated="true"
-            android:supportsPictureInPicture="true"
+            android:supportsPictureInPicture="false"
             android:resizeableActivity="true"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboard|keyboardHidden|uiMode"
             android:theme="@style/Theme.App.VideoFullscreen" />

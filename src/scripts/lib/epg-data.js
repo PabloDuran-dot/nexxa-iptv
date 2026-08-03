@@ -430,6 +430,40 @@ export function parseXmlTv(xml) {
  * @param {number} [atMs]
  * @returns {{ current: Programme|null, next: Programme|null }}
  */
+const _epgNameIndex = new WeakMap()
+function _normEpgName(v) {
+  return String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim()
+}
+function _nameIndexFor(state) {
+  if (!state || !state.channelNames) return null
+  let idx = _epgNameIndex.get(state)
+  if (idx) return idx
+  idx = new Map()
+  for (const [id, name] of state.channelNames) {
+    const key = _normEpgName(name)
+    if (key && !idx.has(key)) idx.set(key, id)
+  }
+  _epgNameIndex.set(state, idx)
+  return idx
+}
+/**
+ * Igual que getNowNext pero con respaldo por NOMBRE: si el tvg-id no tiene
+ * programas, intenta emparejar el nombre del canal con el display-name del XMLTV.
+ */
+export function getNowNextSmart(state, tvgId, channelName, atMs = Date.now()) {
+  if (!state || !state.programmes) return { current: null, next: null }
+  if (tvgId) {
+    const r = getNowNext(state.programmes, tvgId, atMs)
+    if (r.current || r.next) return r
+  }
+  const idx = _nameIndexFor(state)
+  if (idx && channelName) {
+    const id = idx.get(_normEpgName(channelName))
+    if (id) return getNowNext(state.programmes, id, atMs)
+  }
+  return { current: null, next: null }
+}
+
 export function getNowNext(programmes, tvgId, atMs = Date.now()) {
   if (!programmes || !tvgId) return { current: null, next: null }
   const arr = programmes.get(String(tvgId).toLowerCase())

@@ -1,5 +1,5 @@
 {
-  "productName": "Nexxa IPTV",
+  "productName": "Conexa-TV",
   "mainBinaryName": "extreme-infinitv",
   "version": "1.7.0",
   "identifier": "com.nexxa.iptv",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Nexxa IPTV",
+        "title": "Conexa-TV",
         "width": 1300,
         "height": 850,
         "minWidth": 900,
